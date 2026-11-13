@@ -2,13 +2,13 @@
 # Verify VP MCP server is running and responsive
 #
 # The server is the Visual Paradigm plugin (starts with VP). Checks: POST /mcp, MCP initialize
-# (server version), tool count (121 expected for plugin >= 1.32.6), .mcp.json entry.
+# (server version), tool count (124 expected for plugin >= 1.33), .mcp.json entry.
 #
 # Usage: ./vp-mcp-verify.sh [port]
 
 PORT="${1:-2026}"
 BASE_URL="http://localhost:${PORT}"
-EXPECTED_TOOLS=121
+EXPECTED_TOOLS=124
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'

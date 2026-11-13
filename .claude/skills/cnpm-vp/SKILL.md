@@ -15,7 +15,7 @@ description: >
 Tạo biểu đồ trực tiếp trong Visual Paradigm qua VP MCP server, xuất ảnh, và nhúng vào
 tài liệu UP. Kết hợp với skill `cnpm` để sinh nội dung tài liệu.
 
-Danh mục đầy đủ 121 tool (tên, tham số theo thứ tự, công dụng): [`references/vp-mcp-tools.md`](references/vp-mcp-tools.md).
+Danh mục đầy đủ 124 tool (tên, tham số theo thứ tự, công dụng): [`references/vp-mcp-tools.md`](references/vp-mcp-tools.md).
 
 ---
 
@@ -54,7 +54,7 @@ Codex: `codex mcp add visual-paradigm --url http://localhost:2026/mcp`). Codex �
 .claude/skills/cnpm-vp/scripts/vp-mcp-verify.sh
 ```
 Script kiểm tra: `POST /mcp` trả lời, MCP `initialize` (in `serverInfo.version`), số tool từ
-`tools/list` (đủ 121 với plugin >= 1.32.6), `.mcp.json` đúng cấu hình.
+`tools/list` (đủ 124 với plugin >= 1.33), `.mcp.json` đúng cấu hình.
 
 Sau đó restart Claude Code / Codex để nhận MCP config mới. **Danh sách tool của một session chốt lúc khởi động:**
 đổi plugin giữa chừng thì tool mới KHÔNG hiện — gọi qua HTTP `POST /api/execute` (cú pháp ở đầu
@@ -169,9 +169,9 @@ Boundary class pha **phân tích** dùng tiền tố **camelCase tiếng Anh, KH
 
 VP MCP **tự tô màu xanh `#7AD2FF`** cho actor / use case / lifeline / activation bar (biểu đồ UC + tuần tự) — không cần gọi tool tô màu. Hộp lớp (class) và bảng (ERD) giữ **trắng** mặc định. Các loại khác (state, activity, component…) giữ mặc định của VP CE (xanh nhạt/cam nhạt của VP là chấp nhận được); màu không mang ý nghĩa, chỉ cần nhất quán trong một diagram. Đây là quy ước render khớp với biểu đồ mẫu của môn học và theme PlantUML của skill `cnpm`.
 
-## Danh sách MCP Tools (121 tools)
+## Danh sách MCP Tools (124 tools)
 
-Tên, tham số theo thứ tự và công dụng từng tool: [`references/vp-mcp-tools.md`](references/vp-mcp-tools.md). Nhóm: Project (5) · Mọi diagram (12: `listDiagrams`, `getDiagramElements`, `getDiagramGeometry`, `getElementCounts`, `autoLayoutDiagram`, `removeDiagramElement`, `addNote`, `setElementBounds`, `rerouteConnectors`, `layoutConnectorLabels`, `renameElement`, `exportDiagramImage`) · Use Case (6) · Class (23) · ERD (11) · Sequence (7) · State (5) · Activity (7) · Communication (5) · Component (8) · Deployment (7) · Package/Object (8) · Flowchart/DFD (8) · BPMN (9).
+Tên, tham số theo thứ tự và công dụng từng tool: [`references/vp-mcp-tools.md`](references/vp-mcp-tools.md). Nhóm: Project (5) · Mọi diagram (12: `listDiagrams`, `getDiagramElements`, `getDiagramGeometry`, `getElementCounts`, `autoLayoutDiagram`, `removeDiagramElement`, `addNote`, `setElementBounds`, `rerouteConnectors`, `layoutConnectorLabels`, `renameElement`, `exportDiagramImage`) · Use Case (6) · Class (23) · ERD (13) · Sinh code (1) · Sequence (7) · State (5) · Activity (7) · Communication (5) · Component (8) · Deployment (7) · Package/Object (8) · Flowchart/DFD (8) · BPMN (9).
 
 **Quy ước gọi:** MCP gọi theo TÊN tham số và schema coi MỌI tham số là bắt buộc → tham số không dùng truyền `""` / `0` / `false` (x, y = 0 → tool tự đặt). Tool trả về CHUỖI: lỗi và từ chối cũng là chuỗi (`Error …`, `… not found`, `… already exists`) — luôn đọc kết quả. Tên là handle (action, state, shape, event, lifeline…) phải unique trên diagram. Ví dụ bên dưới viết dạng positional cho gọn; `d` = tên diagram.
 
@@ -347,12 +347,12 @@ Tên bảng/cột là SQL identifier (chữ, số, `_`; không dấu, không kho
 3. addColumn(diagramName, tableName, columnName, columnType, length, scale, isPrimaryKey, isNullable, isUnique)  — cho mỗi cột (diagramName ĐỨNG ĐẦU)
 4. addForeignKey(diagramName, childTable, parentTable, fromColumn, toColumn, fkName)   — cho mỗi FK; fromColumn có sẵn ở bảng con sẽ thành cột FK
 5. addTableRelationship(diagramName, parentTable, childTable, type, fromMult, toMult)  — thay cho bước 4 khi cần identifying/multiplicity
-6. generateDdl(diagramName)                                        — optional, sinh DDL
+6. generateSql(diagramName, database, statements, outputFile)    — optional, sinh SQL (MySQL/PostgreSQL/sqlserver/Oracle/SQLite)
 ```
 
 ⚠️ **Hai tool FK ngược chiều nhau:** `addForeignKey(fromTable = bảng CON, toTable = bảng CHA)` còn `addTableRelationship(fromTable = bảng CHA, toTable = bảng CON)`. Cả hai đều sinh quan hệ + cột FK ở bảng con → dùng **một** cho mỗi cặp bảng (cặp đã có quan hệ bị từ chối). `type`: `identifying` (FK nằm trong PK, vd bảng con của kế thừa) | `nonIdentifying` hoặc `""`; multiplicity phía cha `1`/`0..1`, phía con `0..1`/`0..*`/`1`/`1..*`.
 
-**Sửa mà không dựng lại:** `renameColumn`, `removeColumn` (cột FK phải `removeForeignKey` trước; cột FK vẫn còn ở bảng con sau khi gỡ FK), `removeTable` (xoá khỏi project, mọi diagram mất bảng; bảng đang có FK bị từ chối). `removeDiagramElement` chỉ gỡ view.
+**Sửa mà không dựng lại:** `setPrimaryKey(d, bảng, "cột1,cột2")` (chọn khoá, nhiều cột = khoá ghép; cột FK ở bảng con tự đổi theo), `renameColumn`, `removeColumn` (cột FK phải `removeForeignKey` trước; cột FK vẫn còn ở bảng con sau khi gỡ FK), `removeTable` (xoá khỏi project, mọi diagram mất bảng; bảng đang có FK bị từ chối). `removeDiagramElement` chỉ gỡ view.
 
 **Quy tắc giáo trình (tr.94–95):** mỗi entity 1 bảng; n–n tách bằng bảng trung gian; FK nằm ở bảng phía "nhiều" (chân quạ ở đó); không cột dẫn xuất (tổng, trung bình) và không bảng thống kê; PK `id`, FK theo bảng bên trên (VD `tblClientid`); kiểu `integer(10)`, `varchar(255)`, `date`, `float(10)`.
 
@@ -368,8 +368,23 @@ addColumn("ERD - ClientManagement", "tblContract", "id", "integer", 10, 0, true,
 addColumn("ERD - ClientManagement", "tblContract", "signDate", "date", 0, 0, false, false, false)
 addColumn("ERD - ClientManagement", "tblContract", "tblClientid", "integer", 10, 0, false, false, false)
 addForeignKey("ERD - ClientManagement", "tblContract", "tblClient", "tblClientid", "id", "FK_Client_Contract")
-generateDdl("ERD - ClientManagement")
+generateSql("ERD - ClientManagement", "MySQL", "create", "")
 ```
+
+### Class → ERD → SQL, sinh code (plugin >= 1.33)
+
+Khi đã có biểu đồ lớp thực thể, có thể sinh ERD thay vì vẽ tay từng bảng:
+
+```
+addStereotypeToClasses(dClass, "Client,Contract", "ORM Persistable", "")     — BẮT BUỘC: chỉ lớp <<ORM Persistable>> thành bảng
+syncClassesToErd(dClass, "ERD - ClientManagement", "Client=id; ChiTiet=maDon,maMon")   — "" = khoá theo tên
+generateSql("ERD - ClientManagement", "sqlserver", "create,drop", "/đường/dẫn/tuyệt/đối/schema.sql")
+generateCode(dClass, "java", "vn.karaoke.model", "/đường/dẫn/src", true, true, "")    — "d1, d2" để gộp nhiều biểu đồ lớp
+```
+
+- `syncClassesToErd`: thuộc tính → cột có kiểu (String → varchar(255), int → integer, Date → date, double, decimal(19,2)…). Khoá: theo `primaryKeys` (`Lớp=thuộcTính` hoặc khoá ghép `Lớp=a,b`, các lớp cách nhau `;`), không có thì thuộc tính tên `id`, `<lớp>Id`, `ma<Lớp>` hoặc stereotype `<<PK>>`, không có nữa thì thêm cột `ID`. 1–n: FK ở phía nhiều; 1–1: FK ở phía tuỳ chọn (0..1); n–n: bảng trung gian (tên association, không có thì `A_B`); kế thừa: bảng con dùng chung khoá bảng cha (identifying). Cột FK đặt theo khoá được tham chiếu (`maKhachHang`; khoá tên `id` thì `phongHatId`) — khác quy ước giáo trình `tblClientid`: cần đúng quy ước giáo trình thì `renameColumn` sau đó hoặc vẽ tay. Chạy lại chỉ thêm phần thiếu và chuyển khoá nếu đổi. **Luôn đọc phần Warnings** (lớp thiếu stereotype, association tới lớp không persistable, thiếu multiplicity, thuộc tính không kiểu/kiểu lạ/nhiều giá trị) rồi sửa biểu đồ lớp.
+- `generateSql`: dùng generator của VP nếu đã cấu hình Tools > DB > Database Configuration; chưa cấu hình thì plugin tự sinh theo dialect (ghi chú ở dòng đầu). CREATE theo thứ tự bảng được tham chiếu trước.
+- `generateCode`: bắt buộc chọn biểu đồ lớp (`diagramName`); ngôn ngữ java/csharp/python/typescript/php; `jpa` (Java) cho lớp `<<ORM Persistable>>` sinh `@Entity`, `@Id`, `@ManyToOne`/`@OneToMany`/`@ManyToMany` với tên cột khớp ERD → truyền cùng `primaryKeys` cho cả hai tool. Khoá ghép sinh `@IdClass`.
 
 ### Sequence Diagram
 

@@ -1,4 +1,4 @@
-# Danh mục VP MCP tools (121 tools)
+# Danh mục VP MCP tools (124 tools)
 
 Nguồn: các method `@Tool(name=…)` trong `visual-paradigm-mcp-plugin/src/main/java/com/brunnen/vp/mcp/tools/*.java` (plugin `serverInfo.version` 1.32.6+). Tên tool và thứ tự tham số lấy từ Java, không từ trí nhớ; khi plugin đổi, sinh lại danh mục từ nguồn.
 
@@ -85,7 +85,7 @@ Tên lớp là khoá tra cứu. `addClass` dùng lại lớp cùng tên (root, h
 | `setAssociationProperties` | diagramName, fromClass, toClass, name, fromMultiplicity, toMultiplicity, fromRole, toRole, fromNavigable, toNavigable | Sửa association/aggregation/composition đã có (hai chiều): `name`, multiplicity, `fromRole`/`toRole` (`-` = xoá role), `fromNavigable`/`toNavigable` = true\|false\|unspecified. Rỗng = giữ nguyên. |
 | `getRelationshipDetails` | diagramName | Dump JSON để audit: lớp (abstract, stereotype, owner, thuộc tính, phương thức, bounds) + mọi quan hệ (multiplicity, kiểu aggregation, role, navigability, điểm connector). |
 
-## ERD (11)
+## ERD (13)
 
 Tên bảng/cột là SQL identifier (chữ, số, `_`; không dấu, không khoảng trắng). Bảng cùng tên trong project là CÙNG bảng. Bốn bảng một hàng.
 
@@ -100,8 +100,16 @@ Tên bảng/cột là SQL identifier (chữ, số, `_`; không dấu, không kho
 | `renameColumn` | diagramName, tableName, columnName, newName | Đổi tên cột. |
 | `removeTable` | diagramName, tableName | Xoá bảng khỏi project (mọi diagram mất bảng); bảng đang tham gia FK bị từ chối. |
 | `removeForeignKey` | diagramName, parentTable, childTable | Xoá FK giữa `parentTable` và `childTable`; cột FK vẫn còn ở bảng con. |
-| `generateDdl` | diagramName | Sinh `CREATE TABLE` cho mọi bảng. |
+| `setPrimaryKey` | diagramName, tableName, columnNames | Chọn khoá chính: đúng các cột này (cách nhau dấu phẩy = khoá ghép); cột FK ở các bảng con đổi theo (cột cũ bị xoá, cột mới đặt tên theo khoá). |
+| `syncClassesToErd` | classDiagramName, erdName, primaryKeys | Biểu đồ lớp → ERD: mỗi lớp `<<ORM Persistable>>` thành bảng trên `erdName` (tạo nếu chưa có, bảng đã có thì dùng lại). `primaryKeys` = `"Lớp=a,b; Lớp2=c"` hoặc `""` (khoá theo tên: id, `<lớp>Id`, `ma<Lớp>`, `<<PK>>`; không có thì thêm cột `ID`). 1-n = FK ở phía nhiều, 1-1 = FK ở phía 0..1, n-n = bảng trung gian, kế thừa = dùng chung khoá. Trả về cảnh báo: lớp thiếu stereotype, association tới lớp không persistable, thiếu multiplicity, thuộc tính không kiểu/kiểu lạ/nhiều giá trị. |
+| `generateSql` | diagramName, database, statements, outputFile | SQL cho các bảng của ERD. `database`: MySQL (mặc định), MariaDB, PostgreSQL/postgres, MSSQLServer/sqlserver, Oracle, SQLite, H2… `statements`: create (mặc định), drop, select, insert, update, delete (cách nhau dấu phẩy). Generator của VP nếu đã cấu hình, không thì plugin tự sinh theo dialect. `outputFile`: đường dẫn tuyệt đối hoặc `""`. |
 | `generateErdReport` | diagramName | Báo cáo ERD (kết quả liệt kê cả cột sinh ra). |
+
+## Sinh code (1)
+
+| Tool | Tham số (theo thứ tự) | Công dụng |
+|------|-----------------------|-----------|
+| `generateCode` | diagramName, language, packageName, outputDir, jpa:bool, accessors:bool, primaryKeys | Instant generator. `diagramName` bắt buộc: một biểu đồ lớp hoặc nhiều, cách nhau dấu phẩy. `language`: java (mặc định), csharp, python, typescript, php. Field cho thuộc tính và đầu association điều hướng được, stub cho phương thức, lớp cha, interface. `jpa` (Java): lớp `<<ORM Persistable>>` có `@Entity`, `@Id`, annotation quan hệ khớp `syncClassesToErd` (khoá ghép = `@IdClass`). `accessors`: getter/setter hoặc property C#. `outputDir`: thư mục tuyệt đối, hoặc `""` để trả code trong kết quả. |
 
 ## Sequence (7)
 
